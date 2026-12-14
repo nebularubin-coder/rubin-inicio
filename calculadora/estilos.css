@@ -155,6 +155,7 @@ option { background: var(--tarjeta); color: var(--texto); }
 .enlace { background: none; color: var(--azul); padding: 8px; }
 .enlace.fila { padding: 8px 16px; justify-content: flex-start; font-weight: 600; }
 .peligro { color: var(--rojo); }
+.destructivo { background: var(--rojo); color: var(--tarjeta); font-weight: 600; }
 .principal { background: var(--azul); color: var(--sobre-azul); font-weight: 600; }
 .ancho { width: 100%; min-height: 52px; }
 .resultado .ancho { margin-top: 8px; }

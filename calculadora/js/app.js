@@ -96,7 +96,7 @@
 
   // ---------- Stock ----------
 
-  function resumenStock(proveedor) {
+  function resumenStock(proveedor, conEliminados) {
     const movs = datos.movimientos.filter((m) => !m.anulado && m.proveedor_id === proveedor.id);
     return datos.libros.map((libro) => {
       const propios = movs.filter((m) => m.libro_id === libro.id);
@@ -107,7 +107,7 @@
       const costo = costoUnitario(propios);
       const total = Object.values(porDeposito).reduce((a, b) => a + b, 0);
       return { ...libro, porDeposito, total, costo, hay: propios.length > 0 };
-    }).filter((l) => l.hay).sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+    }).filter((l) => l.hay && (conEliminados || !l.eliminado)).sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
   }
 
   function hojaMovimiento(proveedor, sumar, libro) {
@@ -168,16 +168,17 @@
   }
 
   function pintarHistorial(proveedor) {
-    const libros = resumenStock(proveedor);
+    const libros = resumenStock(proveedor, true);
     if (!libros.some((l) => l.id === libroFiltro)) libroFiltro = '';
-    const titulos = Object.fromEntries(libros.map((l) => [l.id, l.titulo]));
+    const titulos = Object.fromEntries(libros.map((l) => [l.id, l.titulo + (l.eliminado ? ' (eliminado)' : '')]));
+    const eliminados = new Set(libros.filter((l) => l.eliminado).map((l) => l.id));
     const filtro = filtroDepositos();
     const movs = datos.movimientos.filter((m) => m.proveedor_id === proveedor.id &&
       (!deposito || m.deposito === deposito) && (!libroFiltro || m.libro_id === libroFiltro)).reverse();
     return [
       filtro,
       h('div', { class: 'grupo' }, fila('Libro', selector(
-        [{ valor: '', texto: 'Todos los libros' }, ...libros.map((l) => ({ valor: l.id, texto: l.titulo }))],
+        [{ valor: '', texto: 'Todos los libros' }, ...libros.map((l) => ({ valor: l.id, texto: titulos[l.id] }))],
         libroFiltro, (v) => { libroFiltro = v; pintar(); }))),
       !movs.length && h('p', { class: 'nota' }, 'No hay movimientos con este filtro.'),
       movs.length && h('div', { class: 'grupo' }, movs.map((m) => {
@@ -188,7 +189,7 @@
           h('b', { class: 'cambio ' + tipo }, m.cantidad ? (m.cantidad > 0 ? '+' : '−') + Math.abs(m.cantidad) : '$'),
           h('span', { class: 'detalle' }, titulos[m.libro_id],
             h('small', null, [que + importe, m.deposito, new Date(m.creado).toLocaleDateString('es-AR')].filter(Boolean).join(' · '))),
-          m.anulado ? h('small', null, 'Anulado') : puedeEditar() && boton('Anular', () => anular(m), 'enlace peligro'));
+          m.anulado ? h('small', null, 'Anulado') : puedeEditar() && !eliminados.has(m.libro_id) && boton('Anular', () => anular(m), 'enlace peligro'));
       })),
     ];
   }
@@ -255,6 +256,22 @@
       .reduce((mayor, c) => (!mayor || c.unitario > mayor.unitario ? c : mayor), null);
   }
 
+  function hojaEliminar() {
+    const libroId = ficha.libroId;
+    const unidades = Object.values(ficha.actuales).reduce((s, n) => s + n, 0);
+    hoja('Eliminar “' + ficha.original + '”', [
+      h('p', { class: 'error-texto' }, 'Esto no se puede deshacer.'),
+      h('p', { class: 'nota' }, 'El libro sale del stock' + (unidades ? ', junto con sus ' + unidades + ' unidades' : '') +
+        '. El historial queda intacto, con sus compras y salidas.'),
+    ], 'Eliminar libro', async () => {
+      await Datos.eliminarLibro(libroId);
+      datos = completar(await Datos.leer());
+      salirLibro();
+      avisar('Libro eliminado');
+    });
+    dialogo.querySelector('[type=submit]').className = 'destructivo';
+  }
+
   function pintarLibro() {
     const proveedor = datos.config.proveedores.find((p) => p.id === ficha.proveedorId);
     const moneda = proveedor.monedaEntrada;
@@ -293,6 +310,7 @@
       h('p', { class: 'nota' }, 'Para corregir un conteo. Las compras se cargan con “Sumar”, para que quede el costo.'),
       h('div', { class: 'grupo' }, (datos.config.depositos || []).map((d) => fila(d, campo(
         ficha.cantidades[d] ?? String(ficha.actuales[d] || 0), (v) => (ficha.cantidades[d] = v), { inputmode: 'numeric' })))),
+      boton('Eliminar libro', hojaEliminar, 'enlace peligro ancho'),
       h('div', { class: 'acciones pie' }, boton('Cancelar', salirLibro), boton('Guardar cambios', guardarLibro, 'principal')),
     ].flat(3).filter(Boolean));
     actualizar();

@@ -55,6 +55,7 @@
         p_cantidad: m.cantidad, p_costo_total: m.costo_total,
       }),
       anularMovimiento: (id) => llamar('calc_anular_movimiento', { p_id: id }),
+      eliminarLibro: (id) => llamar('calc_eliminar_libro', { p_libro: id }),
       renombrarDeposito: (viejo, nuevo) => llamar('calc_renombrar_deposito', { p_viejo: viejo, p_nuevo: nuevo }),
       editarLibro: (e) => llamar('calc_editar_libro', {
         p_proveedor: e.proveedor_id, p_libro: e.libro_id, p_titulo: e.titulo,
@@ -88,7 +89,7 @@
       },
       async registrarMovimiento(m) {
         const d = abrir();
-        let libro = d.libros.find((l) => l.titulo.toLowerCase() === m.titulo.toLowerCase());
+        let libro = d.libros.find((l) => !l.eliminado && l.titulo.toLowerCase() === m.titulo.toLowerCase());
         if (!libro) {
           if (m.cantidad < 0) throw new Error('Ese libro no está en stock');
           libro = { id: crypto.randomUUID(), titulo: m.titulo };
@@ -111,6 +112,11 @@
         mov.anulado = true;
         cerrar(d);
       },
+      async eliminarLibro(id) {
+        const d = abrir();
+        d.libros.find((l) => l.id === id).eliminado = new Date().toISOString();
+        cerrar(d);
+      },
       async renombrarDeposito(viejo, nuevo) {
         const d = abrir();
         d.config.depositos = d.config.depositos.map((x) => (x === viejo ? nuevo : x));
@@ -120,7 +126,7 @@
       async editarLibro(e) {
         const d = abrir();
         const libro = d.libros.find((l) => l.id === e.libro_id);
-        if (d.libros.some((l) => l !== libro && l.titulo.toLowerCase() === e.titulo.toLowerCase())) {
+        if (d.libros.some((l) => l !== libro && !l.eliminado && l.titulo.toLowerCase() === e.titulo.toLowerCase())) {
           throw new Error('Ya hay un libro con ese título');
         }
         libro.titulo = e.titulo;
