@@ -119,7 +119,9 @@ small { display: block; font-size: 13px; font-weight: 400; color: var(--suave); 
 .resultado { background: var(--tinte); border: 2px solid var(--azul); }
 .resultado.vacio { background: var(--tarjeta); border: 2px dashed var(--linea); }
 .resultado .rotulo { margin: 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--suave); }
-.total { margin: 0 0 16px; text-align: center; font-size: 40px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.resultado > .linea:first-child { border-top: 0; padding-top: 0; }
+.suma { border-top: 2px solid var(--linea); padding-top: 12px; }
+.total { margin: 0 0 8px; text-align: center; font-size: 40px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .vacio .total { color: var(--suave); }
 .ayuda, .alerta { margin: -8px 0 16px; text-align: center; font-size: 13px; color: var(--suave); }
 .alerta { color: var(--rojo); font-weight: 600; }

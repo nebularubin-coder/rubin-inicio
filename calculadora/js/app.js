@@ -443,13 +443,12 @@
 
       resultado.classList.toggle('vacio', !r);
       resultado.replaceChildren(
-        h('p', { class: 'rotulo' }, 'Total en ' + m),
-        h('p', { class: 'total' }, r ? plata(m, r.total) : '—'),
         error ? h('p', { class: 'alerta' }, error) : '',
         !r && !error ? h('p', { class: 'ayuda' }, 'Cargá el precio para ver el resultado.') : '',
         linea(rotuloLibro, valorLibro, r && r.cantidad > 1 && valorLibro !== null ? plata(m, r.porEjemplar) + ' cada uno' : ''),
         linea('Envío', valorEnvio, gratis ? 'A partir de ' + proveedor.envioGratis.desde + ' libros' : '', gratis ? 'Gratis' : ''),
         r && libro && r.cantidad > libro.total ? h('p', { class: 'alerta' }, 'En stock hay ' + libro.total + '.') : '',
+        h('div', { class: 'suma' }, h('p', { class: 'rotulo' }, 'Total en ' + m), h('p', { class: 'total' }, r ? plata(m, r.total) : '—')),
         h('button', { type: 'button', class: 'principal ancho', disabled: !r, onclick: () => copiar(todo.join('\n'), 'Detalle copiado') }, 'Copiar el detalle completo'));
     };
 
