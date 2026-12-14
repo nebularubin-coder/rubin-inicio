@@ -29,7 +29,7 @@ body {
 }
 .app { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
 .estrecho { max-width: 560px; margin-inline: auto; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+header { flex-wrap: wrap; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
 h2 { margin: 24px 4px 8px; font-size: 17px; font-weight: 600; }
 #migas { margin: 0 0 4px; font-size: 13px; color: var(--suave); }
@@ -172,5 +172,8 @@ dialog .acciones { padding: 0 0 8px; }
 #aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 20px; border-radius: 24px; background: var(--texto); color: var(--fondo); font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
 #aviso.visible { opacity: 1; }
 #aviso.error { background: var(--rojo); color: var(--fondo); }
-#sesion { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 32px; font-size: 13px; color: var(--suave); }
+.cuenta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+#sesion { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--suave); }
 #sesion:empty { display: none; }
+#sesion button { font-weight: 600; }
+.fijo { min-width: 0; text-align: right; overflow-wrap: anywhere; }

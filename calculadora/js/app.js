@@ -120,9 +120,10 @@
       const c = leerNumero(f.cantidad), t = leerNumero(f.costo);
       unitario.textContent = c > 0 && t > 0 ? 'Costo unitario: ' + plata(proveedor.monedaEntrada, t / c) : '';
     };
-    hoja(sumar ? 'Cargar compra' : 'Sacar del stock', [
-      fila('Libro', campo(f.titulo, (v) => (f.titulo = v), { inputmode: 'text', list: 'titulos', required: true, readonly: !!libro })),
-      h('datalist', { id: 'titulos' }, datos.libros.map((l) => h('option', { value: l.titulo }))),
+    hoja(!libro ? 'Libro nuevo' : sumar ? 'Cargar compra' : 'Sacar del stock', [
+      libro
+        ? h('div', { class: 'fila' }, h('span', null, 'Libro'), h('strong', { class: 'fijo' }, libro.titulo))
+        : fila('Título', campo('', (v) => (f.titulo = v), { inputmode: 'text', required: true })),
       fila('Depósito', selector(depositos, f.deposito, (v) => (f.deposito = v))),
       fila('Cantidad', campo('', (v) => { f.cantidad = v; calcularUnitario(); }, { inputmode: 'numeric', required: true })),
       sumar && fila('Precio total ' + proveedor.monedaEntrada, campo('', (v) => { f.costo = v; calcularUnitario(); }, { required: true })),
@@ -133,6 +134,9 @@
       const costo = sumar ? leerNumero(f.costo) : null;
       if (sumar && !(costo > 0)) throw new Error('Cargá el precio total de la compra');
       if (!f.titulo.trim()) throw new Error('Escribí el título');
+      if (!libro && resumenStock(proveedor).some((l) => l.titulo.toLowerCase() === f.titulo.trim().toLowerCase())) {
+        throw new Error('Ese libro ya existe. Cancelá y usá “+ Sumar” en su tarjeta.');
+      }
       await Datos.registrarMovimiento({
         proveedor_id: proveedor.id, titulo: f.titulo.trim(), deposito: f.deposito,
         cantidad: sumar ? cantidad : -cantidad, costo_total: costo,
